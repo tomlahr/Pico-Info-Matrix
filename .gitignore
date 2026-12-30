@@ -1,0 +1,13 @@
+# Zugangsdaten, nur auf dem Pico
+secrets.py
+
+# Vom Pico selbst erzeugt
+log.csv
+log.csv.old
+crash.txt
+wifi_reset.cnt
+
+# Systemdateien
+__pycache__/
+Thumbs.db
+desktop.ini
