@@ -30,6 +30,7 @@ It shows the time in several styles and scrolls texts that Home Assistant sends 
 - Scrolling text from an MQTT topic, including German umlauts, `ß`, `°` and `€`
 - Home Assistant integration via MQTT discovery: a notify entity and two select entities (mode and clock style)
 - Brightness in three steps, following the time of day and the calculated sunrise and sunset
+- Matrix-style "digital rain" as an alternative to the clock
 - Night mode: only a single dot moves across the matrix, one pixel per second
 - Wi-Fi with automatic reconnect; switches off at night to match the router's Wi-Fi schedule
 - Hourly log file and a crash file for troubleshooting
@@ -97,14 +98,14 @@ Requirements: an MQTT broker (e.g. the Mosquitto add-on) and the MQTT integratio
 | Topic | Content | Retained |
 |---|---|---|
 | `display/text` | text to scroll, up to 200 characters; runs twice | no |
-| `display/mode` | mode: `Punkt`, `Wetter`, `Raumklima`, `Unwetter` | yes |
+| `display/mode` | mode: `Punkt`, `Wasserfall`, `Wetter`, `Raumklima`, `Unwetter` | yes |
 | `display/clock` | clock style, see above | yes |
 | `pico/pico_matrix/status` | `online` / `offline` (last will) | yes |
 | `homeassistant/<component>/pico_matrix/<key>/config` | discovery configuration | yes |
 
 Do not send `display/text` as a retained message, or the text returns after every reconnect.
 
-**Modes:** In mode `Punkt` the matrix shows only the moving dot. In all other modes it shows the clock. The Pico does not fetch any data itself: an automation in Home Assistant reads the selected mode and sends the matching texts. Example:
+**Modes:** In mode `Punkt` the matrix shows only the moving dot, in mode `Wasserfall` a "digital rain" like in the film The Matrix (speed and density: `RAIN_MS`, `RAIN_PAUSE` in `config.py`). In all other modes it shows the clock. The Pico does not fetch any data itself: an automation in Home Assistant reads the selected mode and sends the matching texts. Example:
 
 ```yaml
 alias: Matrix weather
@@ -161,6 +162,7 @@ An unexpected program error is saved with its traceback in `crash.txt`. If the p
 | `config.py` | all settings |
 | `max7219.py` | display driver, based on `framebuf` |
 | `uhr.py` | clock styles and moving dot |
+| `wasserfall.py` | digital rain (mode `Wasserfall`) |
 | `laufschrift.py` | scrolling text with additional characters |
 | `helligkeit.py` | brightness by time and sun |
 | `sun.py` | sunrise and sunset (NOAA approximation) |
