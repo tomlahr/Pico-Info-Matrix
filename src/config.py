@@ -1,7 +1,7 @@
 # config.py
 # Einstellungen der MAX7219-Matrix-Uhr (Pico W, 4-in-1-Modul 32x8).
 # Eigene, schlanke Fassung: NICHT gegen die config.py des Enviro+ tauschen.
-# Stand: 25.12.2026
+# Stand: 30.12.2026
 
 # -- Matrix (SPI0) -------------------------------------------
 PIN_CLK = 2
@@ -56,6 +56,10 @@ SCROLL_REPEAT = 2          # so oft laeuft jeder Text durch
 TEXT_MAX = 200             # laengere Texte werden abgeschnitten (Zeichen)
 QUEUE_MAX = 5              # so viele Texte duerfen warten, weitere verfallen
 
+# -- Modus "Wasserfall" (wasserfall.py) ----------------------
+RAIN_MS = 60               # ms pro Schritt, kleiner = schneller
+RAIN_PAUSE = 14            # laengste Pause je Spalte in Pixeln, kleiner = dichter
+
 # -- MQTT / Home Assistant (mqtt.py) -------------------------
 # Zugangsdaten (MQTT_USER, MQTT_PASSWORD) stehen in secrets.py.
 MQTT_ENABLED = True
@@ -68,7 +72,7 @@ MQTT_DISCOVERY_PREFIX = "homeassistant"
 MQTT_TEXT_TOPIC = "display/text"   # hier ankommende Texte laufen durch
 MQTT_MODE_TOPIC = "display/mode"   # Modus, von HA retained gesendet
 MQTT_CLOCK_TOPIC = "display/clock" # Uhr-Stil, ebenso
-MODES = ("Punkt", "Wetter", "Raumklima", "Unwetter")
+MODES = ("Punkt", "Wasserfall", "Wetter", "Raumklima", "Unwetter")
 MODE_DEFAULT = "Wetter"            # solange der Broker noch keinen Modus kennt
 CLOCK_DEFAULT = "Klassisch"
 MQTT_KEEPALIVE_S = 60              # Broker trennt nach 1,5 x = 90 s Stille
@@ -78,4 +82,4 @@ MQTT_TIMEOUT_S = 2                 # Socket-Timeout (haelt die Uhr hoechstens so
 MQTT_RETRY_MS = 15_000             # Wartezeit nach Fehlschlag, verdoppelt sich ...
 MQTT_RETRY_MAX_MS = 300_000        # ... bis zu dieser Grenze
 
-# EOF 25.12.2026
+# EOF 30.12.2026
