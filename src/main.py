@@ -9,14 +9,15 @@
 #   3. Uhr. Sie laeuft danach auch ohne WLAN weiter (interner Quarz).
 #   4. Laufschrift: solange ein Text laeuft, hat er Vorrang vor allem anderen.
 # Modus "Punkt": statt der Uhr wandert jede Sekunde ein Pixel weiter.
-# Modus "Wasserfall": statt der Uhr faellt Code-Regen wie im Film "Matrix". In den
+# Modus "Wasserfall": Code-Regen wie im Film "Matrix", jede Minute mit Uhrzeit.
+# Modi "Sterne", "Wellen", "Glühwürmchen": ruhige Bilder (ruhebilder.py). In den
 # uebrigen Modi steht die Uhr; die passenden Texte schickt Home Assistant.
 # Nachtmodus: Von DOT_FROM bis DOT_UNTIL zeigt die Matrix in jedem Modus nur
 # den Punkt. Der gewaehlte Modus bleibt gespeichert und gilt danach wieder.
 # Wer nachts den Modus wechselt, beendet den Nachtmodus bis zum naechsten Abend.
 # Nichts in der Schleife wartet lange. Ausnahmen: NTP-Abgleich und Verbindung
 # zum Broker koennen die Anzeige kurz (bis ca. 2 s) anhalten.
-# Stand: 30.12.2026
+# Stand: 31.12.2026
 
 import time
 from machine import Pin, SPI, reset
@@ -26,6 +27,7 @@ import helligkeit
 import hourlog
 import mqtt
 import pico_info
+import ruhebilder
 import uhr
 import wifi
 import wifi_schedule
@@ -80,7 +82,10 @@ def main():
     t_s = 0                 # ticks_ms beim Sekundenwechsel
     lauf = Laufschrift(d, config.SCROLL_MS)
     clock = uhr.Uhr(d)
-    rain = Wasserfall(d, config.RAIN_MS, config.RAIN_PAUSE)
+    # Modi, die statt der Uhr ein eigenes Bild zeigen
+    pictures = {"Wasserfall": Wasserfall(d), "Sterne": ruhebilder.Sterne(d),
+                "Wellen": ruhebilder.Wellen(d),
+                "Glühwürmchen": ruhebilder.Gluehwuermchen(d)}
     night = DotNight()
     log = hourlog.HourLog(config.LOG_FILE, config.LOG_MAX_BYTES) if config.LOG_ENABLED else None
     t_log = time.ticks_ms()
@@ -140,11 +145,11 @@ def main():
                         uhr.show_dot(d, s - dot_start)
                         shown = s
                         clock.reset()       # Uhr spaeter frisch zeichnen
-                elif mqtt.mode() == "Wasserfall":
+                elif mqtt.mode() in pictures:
                     dot_start = None
                     shown = None
                     clock.reset()
-                    rain.step()
+                    pictures[mqtt.mode()].step(lt)
                 else:
                     dot_start = None
                     clock.style = mqtt.clock_style()
@@ -175,4 +180,4 @@ except Exception as error:      # Stop in Thonny (KeyboardInterrupt) zaehlt nich
         raise
     reset()
 
-# EOF 30.12.2026
+# EOF 31.12.2026

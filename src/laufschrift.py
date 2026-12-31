@@ -5,9 +5,15 @@
 # Der framebuf-Font kennt nur ASCII. Umlaute, Eszett, Grad- und Eurozeichen
 # sind deshalb hier ergaenzt, typografische Zeichen werden ersetzt. Alles
 # Uebrige (z. B. Emojis) erscheint als "?".
-# Stand: 25.12.2026
+#
+# Die Zeichen stehen nicht im 8er-Raster, sondern so eng wie noetig. Abstaende:
+# SCROLL_GAP (zwischen Zeichen) und SCROLL_SPACE (Leerzeichen) in config.py.
+# Stand: 31.12.2026
 
+import framebuf
 import time
+
+import config
 
 # Kleinbuchstaben: Grundbuchstabe plus zwei Punkte in der obersten Zeile
 _DOTS = {"ä": "a", "ö": "o", "ü": "u"}
@@ -54,7 +60,8 @@ class Laufschrift:
     def __init__(self, d, step_ms):
         self._d = d
         self._step_ms = step_ms
-        self._text = ""
+        self._band = None       # Framebuffer mit dem ganzen Text
+        self._w = 0             # seine Breite in Pixeln
         self._x = 0
         self._left = 0          # noch ausstehende Durchlaeufe
         self._t = 0
@@ -63,8 +70,31 @@ class Laufschrift:
     def active(self):
         return self._left > 0
 
+    def _render(self, text):
+        """Text als ein langes Bild, jedes Zeichen nur so breit wie noetig.
+        Bei MONO_VLSB ist jedes Byte genau eine Spalte."""
+        cell = bytearray(8)
+        fb = framebuf.FrameBuffer(cell, 8, 8, framebuf.MONO_VLSB)
+        cols = bytearray(9 * len(text) + 1)
+        w = 0
+        for c in text:
+            if c == " ":
+                w += config.SCROLL_SPACE
+                continue
+            fb.fill(0)
+            _char(fb, c, 0)
+            a, b = 0, 7
+            while a < 7 and not cell[a]:
+                a += 1
+            while b > a and not cell[b]:
+                b -= 1
+            cols[w:w + b - a + 1] = cell[a:b + 1]
+            w += b - a + 1 + config.SCROLL_GAP
+        self._w = w
+        self._band = framebuf.FrameBuffer(cols, w, 8, framebuf.MONO_VLSB)
+
     def start(self, text, repeat=1):
-        self._text = clean(text)
+        self._render(clean(text))
         self._left = repeat
         self._x = self._d.width             # Start rechts ausserhalb
         self._t = time.ticks_add(time.ticks_ms(), -self._step_ms)
@@ -77,14 +107,13 @@ class Laufschrift:
         self._t = now
         d = self._d
         d.fill(0)
-        # Nur die gerade sichtbaren Zeichen zeichnen (hoechstens fuenf)
-        first = max(0, -self._x // 8)
-        for i in range(first, min(len(self._text), first + 5)):
-            _char(d, self._text[i], self._x + 8 * i)
+        d.blit(self._band, self._x, 0)
         d.show()
         self._x -= 1
-        if self._x < -8 * len(self._text):  # links ganz hinausgelaufen
+        if self._x < -self._w:              # links ganz hinausgelaufen
             self._left -= 1
             self._x = d.width
+            if not self._left:
+                self._band = None           # Speicher freigeben
 
-# EOF 25.12.2026
+# EOF 31.12.2026

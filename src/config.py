@@ -1,7 +1,7 @@
 # config.py
 # Einstellungen der MAX7219-Matrix-Uhr (Pico W, 4-in-1-Modul 32x8).
 # Eigene, schlanke Fassung: NICHT gegen die config.py des Enviro+ tauschen.
-# Stand: 30.12.2026
+# Stand: 31.12.2026
 
 # -- Matrix (SPI0) -------------------------------------------
 PIN_CLK = 2
@@ -53,12 +53,16 @@ CRASH_RESTART_S = 600      # Fehler nach dieser Laufzeit: Pico startet neu (sons
 # -- Laufschrift (laufschrift.py) ----------------------------
 SCROLL_MS = 40             # ms pro Pixel, kleiner = schneller
 SCROLL_REPEAT = 2          # so oft laeuft jeder Text durch
+SCROLL_GAP = 1             # Pixel zwischen zwei Zeichen
+SCROLL_SPACE = 4           # Pixel je Leerzeichen (im 8er-Raster waren es 8)
 TEXT_MAX = 200             # laengere Texte werden abgeschnitten (Zeichen)
 QUEUE_MAX = 5              # so viele Texte duerfen warten, weitere verfallen
 
 # -- Modus "Wasserfall" (wasserfall.py) ----------------------
 RAIN_MS = 60               # ms pro Schritt, kleiner = schneller
 RAIN_PAUSE = 14            # laengste Pause je Spalte in Pixeln, kleiner = dichter
+RAIN_TIME_MS = 5000        # so lange steht die Uhrzeit, danach zerfliesst sie
+RAIN_FUGIT_MIN = 5         # TEMPUS FUGIT alle so viele Minuten (1 = jede, 0 = nie)
 
 # -- MQTT / Home Assistant (mqtt.py) -------------------------
 # Zugangsdaten (MQTT_USER, MQTT_PASSWORD) stehen in secrets.py.
@@ -72,7 +76,8 @@ MQTT_DISCOVERY_PREFIX = "homeassistant"
 MQTT_TEXT_TOPIC = "display/text"   # hier ankommende Texte laufen durch
 MQTT_MODE_TOPIC = "display/mode"   # Modus, von HA retained gesendet
 MQTT_CLOCK_TOPIC = "display/clock" # Uhr-Stil, ebenso
-MODES = ("Punkt", "Wasserfall", "Wetter", "Raumklima", "Unwetter")
+MODES = ("Punkt", "Wasserfall", "Sterne", "Wellen", "Glühwürmchen",
+         "Wetter", "Raumklima", "PV", "Unwetter")
 MODE_DEFAULT = "Wetter"            # solange der Broker noch keinen Modus kennt
 CLOCK_DEFAULT = "Klassisch"
 MQTT_KEEPALIVE_S = 60              # Broker trennt nach 1,5 x = 90 s Stille
@@ -82,4 +87,4 @@ MQTT_TIMEOUT_S = 2                 # Socket-Timeout (haelt die Uhr hoechstens so
 MQTT_RETRY_MS = 15_000             # Wartezeit nach Fehlschlag, verdoppelt sich ...
 MQTT_RETRY_MAX_MS = 300_000        # ... bis zu dieser Grenze
 
-# EOF 30.12.2026
+# EOF 31.12.2026
